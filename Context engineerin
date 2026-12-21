@@ -1,0 +1,305 @@
+	
+3. Advanced scenario-based questions and detailed answers	
+	
+Question 1 – Context engineering pipeline architecture	
+	
+Column	Details
+No.	1
+Area	Context architecture
+Scenario-based interview question	An incident generates 50,000 logs, 5,000 spans, 100 metric series and 20 deployment events. How would you design a reusable context engineering pipeline?
+What you need to understand / interviewer intent	Separation of responsibilities, deterministic preprocessing, signal-specific processing, evidence selection, structured contracts and scalability
+	
+	
+	
+	
+Stage	Implementation
+Incident scope resolution	Resolve affected service, environment, time window and dependencies
+Evidence retrieval	Query source APIs and indexed storage
+Signal-specific processing	Separate log, trace and metric processors
+Filtering	Severity, time window, service and correlation filters
+Correlation	Trace IDs, service topology, resource IDs and timestamps
+Enrichment	Deployment version, service ownership and dependencies
+Evidence selection	Rule-based and semantic relevance ranking
+Context construction	Pydantic context models
+Validation	Schema, evidence references, security and token checks
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+"""I would introduce a modular context engineering pipeline with separate processors for logs, traces and metrics. I would first resolve the incident scope, retrieve relevant telemetry, perform deterministic filtering and correlate evidence using trace IDs, service identity and timestamps.
+
+After enrichment, I would prioritize evidence and construct a structured context using Pydantic models. I would preserve references to the original telemetry for traceability.
+
+I would keep the pipeline modular initially and introduce independent deployment boundaries only when justified by workload or failure-isolation requirements."""	
+	
+	
+	
+Architecture trade-offs	
+	
+Approach	Advantages
+Single processing function	Simple initial implementation
+Modular processing pipeline	Reusable, testable and extensible
+Independent microservices	Independent scaling and failure isolation
+LLM-based preprocessing	Flexible semantic interpretation
+	
+	
+	
+Question 2 – Rule-based vs semantic vs LLM-based filtering	
+	
+Column	Details
+No.	2
+Area	Context selection trade-offs
+Scenario-based interview question	Would you use rule-based filtering, semantic retrieval or LLM-based relevance filtering to select investigation evidence? When would you combine them?
+What you need to understand / interviewer intent	Deterministic vs probabilistic processing, precision, recall, semantic similarity, scalability and cost.
+	
+	
+	
+	
+iltering technique	Example
+Rule-based filtering	Select payment-service logs within the incident window
+Pattern-based filtering	Identify connection timeout exceptions
+Statistical filtering	Detect unusual latency or error-rate increases
+Semantic filtering	Identify messages related to connection exhaustion
+LLM-based filtering	Evaluate ambiguous evidence relevance
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+Scaling strategy	
+	
+Perform inexpensive deterministic operations close to the data source. Apply semantic retrieval only to relevant candidates. Use LLM-based relevance assessment selectively when cheaper techniques cannot resolve ambiguity.	
+	
+	
+Verbal answer	
+	
+"I would use a layered filtering approach. Rule-based filtering would be my first stage because it is fast, predictable and inexpensive. I would filter by incident scope, timestamps, service names, severity and correlation IDs.	
+	
+I would then use semantic retrieval to identify relevant evidence that may use different terminology. For ambiguous cases, I might use an LLM to assess a small candidate set.	
+	
+This gives me a balance between evidence recall, semantic understanding, latency and cost. I would evaluate whether the filtering pipeline preserves known root-cause evidence before introducing aggressive filtering."	
+	
+	
+	
+Question 3 – Dynamic token budget management	
+	
+Column	Details
+No.	3
+Area	Token budget management
+Scenario-based interview question	Your available evidence requires 150,000 tokens, but your model has a much smaller practical context budget. How would you dynamically allocate tokens across logs, traces, metrics and runbooks?
+What you need to understand / interviewer intent	Context window, input/output token limits, task-specific budgeting, relevance prioritization and cost management.
+	
+	
+	
+Detailed solution	
+	
+I would introduce a token budget manager that calculates the usable evidence budget before constructing the prompt.	
+	
+\[ B_{evidence}=C-I-O-T-S \]	
+	
+Where:	
+	
+Symbol	Meaning
+C	Model context window
+I	System instructions and conversation tokens
+O	Reserved output tokens
+T	Tool definitions and expected tool-result allowance
+S	Safety margin
+B	Available evidence budget
+	
+I would also enforce a practical context limit based on measured latency, cost and reasoning quality, even if the model supports a larger context window.	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+Question 4 – Context compression without losing evidence	
+	
+	
+Column	Details
+No.	4
+Area	Context compression
+Scenario-based interview question	Summarizing thousands of logs reduces cost but may remove the actual root-cause evidence. How would you prevent this?
+What you need to understand / interviewer intent	Extractive vs abstractive summarization, hierarchical compression, information loss and evidence provenance.
+	
+Detailed solution	
+	
+I would classify evidence before compressing it.	
+	
+Evidence category	Compression strategy
+Critical exception	Preserve original message and stack trace where relevant
+Repeated error messages	Aggregate count, first occurrence and last occurrence
+Normal operational logs	Remove or retain representative samples
+Metric time series	Statistical aggregation with anomaly windows
+Distributed traces	Preserve failed spans, parent relationships and critical path
+Deployment changes	Preserve relevant configuration differences
+Historical incidents	Retrieve relevant sections and summarize supporting information
+	
+	
+"Verbal answer
+""I would not use an LLM to blindly summarize all telemetry. I would first classify evidence by criticality and apply different compression strategies.
+
+Critical exceptions, failed spans and relevant deployment changes would be preserved. Repeated logs would be aggregated using occurrence counts and representative messages. Metric series would be compressed statistically while retaining anomaly windows.
+
+Every compressed observation would contain references to the original evidence, allowing the agent to retrieve additional details when required. I would evaluate evidence recall before and after compression to ensure important information is not lost."""	
+	
+	
+Question 5 – Upfront context vs dynamic context retrieval	
+	
+Column	Details
+No.	5
+Area	Dynamic context engineering
+Scenario-based interview question	The RCA Agent discovers that the original incident context is insufficient. Would you prepare all context upfront or retrieve evidence dynamically during investigation?
+What you need to understand / interviewer intent	Eager vs lazy loading, progressive retrieval, agentic context engineering, iterative reasoning and termination controls.
+	
+Detailed solution	
+	
+I would implement a hybrid architecture.	
+	
+The initial context contains essential incident information, affected services, primary errors, representative traces and important metric anomalies.	
+	
+Additional evidence is retrieved only when the investigation requires it.	
+	
+	
+Verbal answer	
+	
+"I would use a hybrid context strategy. I would prepare a minimum sufficient investigation context upfront, including the incident details, affected services, critical errors and representative telemetry.	
+	
+If the agent identifies an evidence gap, it can request targeted additional information through controlled retrieval tools.	
+	
+I would enforce a maximum number of retrieval iterations, token budgets and investigation deadlines. If sufficient evidence cannot be collected within those limits, the agent should return a partial RCA with explicit limitations rather than continuing indefinitely."	
+	
+	
+Question 6 – Shared context vs agent-specific context	
+	
+Column	Details
+No.	6
+Area	Context isolation and specialization
+Scenario-based interview question	Multiple agents investigate the same incident but require different information. Would you provide one shared context or construct agent-specific contexts?
+What you need to understand / interviewer intent	Context specialization, shared state, context duplication, information isolation and token efficiency.
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+Trade-offs	
+	
+Sending the entire context to every agent simplifies implementation but increases token duplication and irrelevant information. Completely isolated contexts improve specialization but may prevent agents from recognizing cross-signal dependencies.	
+	
+A shared canonical context with task-specific projections balances both requirements.	
+	
+	
+Verbal answer	
+	
+"I would maintain a canonical investigation context containing common incident metadata and references to the available evidence. Each specialized agent would receive a task-specific projection of that context.	
+	
+The Log Agent receives relevant logs, the Trace Agent receives execution paths, and the Metric Agent receives anomalies and baselines. Their structured findings are written back to shared workflow state.	
+	
+The RCA Agent receives consolidated findings and can retrieve additional original evidence when needed. This reduces token duplication while preserving cross-agent consistency and traceability."	
