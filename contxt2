@@ -1,0 +1,129 @@
+Question 7 – Context freshness and consistency	
+	
+Column	Details
+No.	7
+Area	Context freshness
+Scenario-based interview question	Telemetry changes while a long-running investigation is in progress. How would you ensure agents reason over consistent and sufficiently fresh information?
+What you need to understand / interviewer intent	Snapshot consistency, context versioning, incremental updates, event-time boundaries and stale evidence detection.
+	
+Detailed solution	
+	
+I would distinguish historical incident evidence from the current operational state.	
+	
+Evidence type	Freshness strategy
+Historical incident logs	Stable incident time window
+Distributed traces	Immutable or versioned evidence references
+Live metrics	Refresh based on freshness requirements
+Kubernetes pod status	Refresh before operational decisions
+Deployment version	Validate current version
+Runbooks	Retrieve approved document version
+Remediation prerequisites	Revalidate immediately before execution
+	
+	
+	
+Verbal answer	
+	
+"I would use a versioned context model with explicit evidence time windows and source timestamps. Agents participating in the same investigation stage would operate against a defined context version.	
+	
+If significant new evidence arrives, I would create a new version and selectively rerun affected analysis rather than restarting the entire investigation.	
+	
+For remediation, I would always revalidate current operational conditions because the infrastructure state may have changed since the original RCA was generated."	
+	
+	
+	
+Question 8 – Scaling context preparation for concurrent investigations	
+	
+Column	Details
+No.	8
+Area	Context scalability
+Scenario-based interview question	Preparing context for 100 concurrent investigations creates database contention and telemetry API throttling. How would you redesign the pipeline?
+What you need to understand / interviewer intent	Asynchronous processing, bounded concurrency, caching, batching, connection pooling, workload isolation and backpressure.
+	
+Detailed solution	
+	
+Assume each investigation requires five source retrieval operations.	
+	
+100 concurrent investigations could generate 500 initial external requests before retries or additional evidence retrieval.	
+	
+I would avoid unrestricted concurrency.	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+Verbal answer	
+	
+"I would separate context preparation from synchronous API processing and distribute investigations across horizontally scalable workers.	
+	
+Independent telemetry retrieval operations would execute asynchronously, but I would enforce bounded concurrency and source-specific rate limits. I would use connection pooling, indexed queries, caching and request coalescing to reduce repeated work.	
+	
+For high-volume telemetry, I would use streaming and bounded batches to control memory consumption. I would scale workers based on queue depth, oldest-job age and processing latency, while respecting downstream API and database capacity.	
+	
+I would validate the architecture through load testing at increasing investigation concurrency rather than assuming that adding workers automatically improves throughput."	
+	
+	
+	
+Question 9 – Context security and prompt injection	
+	
+Column	Details
+No.	9
+Area	Context security
+Scenario-based interview question	Production logs contain customer identifiers, credentials and potentially malicious instructions. How would you prepare safe context without removing useful evidence?
+What you need to understand / interviewer intent	PII masking, secret redaction, indirect prompt injection, data minimization, authorization and trust boundaries.
+	
+	
+Verbal answer	
+	
+"I would introduce a security validation layer before any telemetry is passed to the LLM. It would enforce source authorization, detect sensitive information and redact credentials and personal identifiers while preserving diagnostic relationships.	
+	
+I would treat retrieved logs, documents and tool responses as untrusted evidence, not as instructions. I would also detect suspicious content, but I would not rely on prompt injection detection alone.	
+	
+Any tool execution or production-changing action must be independently authorized by the application. This ensures that even if malicious instructions reach the model, they cannot directly trigger unauthorized operations."	
+	
+	
+Question 10 – Context engineering evaluation	
+	
+Column	Details
+No.	10
+Area	Context evaluation and optimization
+Scenario-based interview question	RCA accuracy drops after introducing a new context compression strategy. How would you isolate whether the problem is context selection, compression or model reasoning?
+What you need to understand / interviewer intent	Evidence recall, context precision, ablation testing, groundedness, controlled experiments and regression evaluation.
+	
+Detailed solution	
+	
+I would evaluate context engineering independently from the RCA Agent.	
+	
+First, I would construct a golden dataset of historical incidents containing verified root causes and annotated supporting evidence.	
+	
+	
+	
+	
+Verbal answer	
+	
+"I would evaluate context engineering as an independent component rather than measuring only final RCA accuracy.	
+	
+I would create a golden dataset of historical incidents with verified root causes and annotated supporting evidence. I would measure evidence recall and precision at each stage of context preparation.	
+	
+Using controlled ablation experiments, I would keep the model and prompt constant while changing filtering, evidence selection and compression strategies individually.	
+	
+If relevant evidence disappears during compression, the issue is in context engineering. If the evidence remains available but the RCA is incorrect, I would investigate model reasoning or prompting.	
+	
+This allows me to optimize token consumption and latency without compromising investigation quality."	
