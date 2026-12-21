@@ -1,0 +1,31 @@
+				
+				
+4. Consolidated interview revision table				
+				
+No.	Area	Scenario-based interview question	What you need to understand / interviewer intent	Verbal answer
+1	Context architecture	How would you prepare 50,000 logs, 5,000 spans and 100 metric series for an LLM investigation?	Modular pipeline, deterministic preprocessing, correlation and structured contracts.	"I would build a modular context engineering pipeline with signal-specific processors, deterministic filtering, correlation, enrichment and structured context construction. I would preserve original evidence references and validate context before agent execution."
+2	Context selection	Would you use rule-based, semantic or LLM-based filtering?	Precision, recall, cost and deterministic vs probabilistic processing.	"I would apply deterministic filtering first, semantic relevance selection second and LLM-based assessment only for ambiguous candidates. This balances evidence quality, scalability and cost."
+3	Token budgeting	How would you manage 150,000 tokens of evidence within a limited context budget?	Context limits, dynamic allocation, output reservation and prioritization.	"I would calculate the available evidence budget after reserving instructions, tool and output tokens. I would dynamically allocate capacity based on incident type and evidence relevance, preserving critical information first."
+4	Context compression	How would you compress telemetry without losing root-cause evidence?	Extractive and abstractive summarization, aggregation and evidence preservation.	"I would preserve critical exceptions and failed spans, aggregate repetitive logs and compress metrics statistically. Every observation would retain original evidence references for additional retrieval."
+5	Dynamic context	Would you prepare all evidence upfront or retrieve it during investigation?	Eager vs lazy retrieval, progressive enrichment and bounded loops.	"I would use a hybrid approach with minimum sufficient initial context and targeted additional retrieval. I would enforce iteration limits, deadlines and token budgets."
+6	Context isolation	Would you share one context across all agents or create separate contexts?	Canonical context, task-specific projections and shared state.	"I would maintain a canonical investigation context and generate task-specific projections for each agent. Structured findings would return to shared state for RCA."
+7	Context freshness	How would you manage telemetry changes during an investigation?	Snapshot consistency, versioning, freshness and incremental updates.	"I would use versioned contexts with evidence timestamps and defined time windows. Significant new evidence would trigger selective reanalysis, and current conditions would be revalidated before remediation."
+8	Context scalability	How would you prepare context for 100 concurrent investigations?	Async processing, caching, connection pooling, rate limiting and backpressure.	"I would distribute context preparation across scalable workers with bounded concurrency, source-specific rate limits, caching and efficient database access. I would validate capacity through load testing."
+9	Context security	How would you protect sensitive telemetry and prevent prompt injection?	Redaction, authorization, trust boundaries and policy enforcement.	"I would sanitize sensitive information, treat external evidence as untrusted data and enforce authorization independently of the LLM. Production-changing tools would remain behind application-level policy controls."
+10	Context evaluation	How would you determine whether context engineering causes incorrect RCA?	Golden datasets, evidence recall, ablation testing and downstream accuracy.	"I would evaluate each context preparation stage independently using annotated evidence. Controlled experiments would isolate retrieval, compression and model reasoning failures while tracking quality, latency and cost."
+				
+				
+				
+5. Key Solution Architect decisions to remember				
+				
+Architecture decision	Preferred starting approach	Why		
+Deterministic vs LLM preprocessing	Deterministic first	Predictability, performance and cost		
+Rule-based vs semantic filtering	Hybrid	Exact operational attributes plus semantic relevance		
+Full vs compressed context	Evidence-preserving compression	Token efficiency without losing critical information		
+Fixed vs dynamic token budget	Dynamic within hard limits	Incident-specific relevance		
+Upfront vs on-demand retrieval	Hybrid	Completeness and flexibility		
+Shared vs isolated context	Canonical context with agent-specific views	Consistency and specialization		
+Snapshot vs live context	Versioned snapshots with targeted refresh	Reproducibility and freshness		
+Unlimited vs bounded concurrency	Bounded concurrency	Resource protection		
+Raw vs sanitized context	Authorized, sanitized context	Security and privacy		
+End-to-end vs component evaluation	Both	Failure isolation and business-quality validation		
