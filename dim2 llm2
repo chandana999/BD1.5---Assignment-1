@@ -1,0 +1,205 @@
+				
+Question 7 – Quantization, distillation and model size				
+				
+Column	Details			
+No.	7			
+Area	Model optimization			
+Scenario-based interview question	Your self-hosted model requires more GPU memory than available. Would you use quantization, distillation or a smaller model?			
+What you need to understand / interviewer intent	Model parameters, numerical precision, weight memory, quantization, distillation, GPU capacity and quality degradation.			
+				
+Detailed solution				
+				
+First, I would determine where GPU memory is being consumed.				
+				
+Memory component	Description			
+Model weights	Learned model parameters			
+KV cache	Stored attention keys and values			
+Activations	Intermediate computation			
+Runtime buffers	Inference engine working memory			
+Concurrent requests	Additional per-request memory requirements			
+				
+A model fitting into GPU memory does not necessarily mean it can support the required concurrent workload.				
+				
+				
+Optimization alternatives				
+				
+Technique	How it works	Trade-off		
+Quantization	Represents weights using fewer bits	Lower memory; possible accuracy degradation		
+Distillation	Trains a smaller student model using a teacher model	Additional training effort		
+Smaller model	Uses fewer parameters	Potentially reduced reasoning capability		
+Tensor parallelism	Distributes model computations across GPUs	Communication overhead		
+Pipeline parallelism	Distributes model layers across devices	Scheduling and pipeline overhead		
+Context reduction	Reduces per-request cache requirements	Potential evidence loss		
+				
+				
+				
+				
+Decision approach				
+				
+If model weights are the main bottleneck, I would first benchmark supported quantization methods.				
+				
+If KV cache is the main bottleneck, I would examine context length, concurrency, cache precision and serving configuration.				
+				
+If the model is fundamentally oversized for the task, I would evaluate a smaller or distilled model.				
+				
+Verbal answer				
+				
+"I would first profile GPU memory consumption to distinguish model weight memory from KV cache and runtime overhead.				
+				
+If model weights are the primary bottleneck, I would evaluate quantization, such as INT8 or INT4, and measure the impact on RCA reasoning and tool-calling accuracy.				
+				
+If the workload requires a smaller task-specific model, I would consider distillation or a smaller pretrained model.				
+				
+For workloads requiring the original model's capacity, I would evaluate multi-GPU parallelism. The decision would be based on measured quality, throughput, memory requirements and total deployment cost."				
+				
+				
+				
+				
+Question 8 – RAG vs prompting vs fine-tuning				
+				
+Column	Details			
+No.	8			
+Area	Model adaptation strategy			
+Scenario-based interview question	Your company has 50,000 historical incidents. How would you decide between RAG, prompt engineering, supervised fine-tuning and LoRA?			
+What you need to understand / interviewer intent	Knowledge vs behaviour, training vs inference, parameter updates, supervised fine-tuning, parameter-efficient adaptation and data quality.			
+				
+Detailed solution				
+				
+The first question I would ask is whether the problem is missing knowledge, incorrect task behaviour or insufficient model capability.				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+	What changes internally?			
+				
+	Technique	Model weights change?	Primary objective	
+	Prompt engineering	No	Improve instructions and task framing	
+	RAG	No	Supply relevant external knowledge	
+	Supervised fine-tuning	Yes	Adapt model behaviour using labelled examples	
+	LoRA	Trainable adapter parameters	Efficient task-specific adaptation	
+	QLoRA	Trainable adapters over a quantized base model	Reduce fine-tuning memory requirements	
+				
+				
+				
+				
+	Verbal answer			
+				
+	"I would first determine whether the model is failing because of missing knowledge or incorrect behaviour.			
+				
+	If the model lacks current runbooks or historical incident knowledge, I would use RAG because the information changes frequently.			
+				
+	If instructions or output requirements are unclear, I would improve prompt engineering. If the model consistently fails to follow task-specific behaviour despite sufficient context and prompting, I would evaluate supervised fine-tuning or LoRA.			
+				
+	I would maintain independent training and evaluation datasets and compare the adapted model against the baseline. Fine-tuning would only be justified if it produces measurable improvements that outweigh training and maintenance costs."			
+				
+				
+				
+	Question 9 – Multi-provider model gateway and fallback			
+				
+	Column	Details		
+	No.	9		
+	Area	Model abstraction and resilience		
+	Scenario-based interview question	Your primary model provider becomes unavailable. How would you switch providers without breaking tool calling, structured outputs or investigation quality?		
+	What you need to understand / interviewer intent	Adapter pattern, capability compatibility, provider abstraction, retries, circuit breakers, fallback and output validation.		
+				
+	Detailed solution			
+				
+	I would introduce a provider-independent model gateway			
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+				
+	Model capability registry			
+				
+	Capability	Model A	Model B	Model C
+	Structured output	Yes	Yes	Limited
+	Tool calling	Yes	Yes	No
+	Required context capacity	Yes	Yes	No
+	Approved data region	Yes	Yes	Yes
+	RCA quality threshold	Pass	Pass	Fail
+				
+	These are hypothetical capability values. Model B would be an eligible fallback for the illustrated RCA workload; Model C would not.			
+				
+				
+				
+	Verbal answer			
+				
+	"I would decouple agents from individual model providers through a common model gateway and provider-specific adapters.			
+				
+	The gateway would normalize request and response contracts while maintaining a capability registry for structured output, tool calling, context capacity and security requirements.			
+				
+	When the primary provider fails, the gateway would apply bounded retries and circuit breakers, then select a previously evaluated compatible fallback model.			
+				
+	I would validate the fallback output against the same schema and quality requirements. I would not assume that all providers are interchangeable simply because they expose similar APIs."			
+				
+				
+				
+	Question 10 – Model versioning, evaluation and production upgrades			
+				
+	Column	Details		
+	No.	10		
+	Area	Model lifecycle management		
+	Scenario-based interview question	A new model version improves reasoning but doubles latency and changes tool-calling behaviour. How would you safely introduce it into production?		
+	What you need to understand / interviewer intent	Model versioning, regression evaluation, shadow testing, canary deployment, quality gates, observability and rollback.		
+				
+	Detailed solution			
+				
+	I would treat a model upgrade as a production software release, not simply a configuration change.			
+				
+				
+	Illustrative benchmark results			
+				
+	Metric	Current model	Candidate model	Assessment
+	RCA accuracy	87%	93%	Improved
+	Groundedness	91%	95%	Improved
+	Structured output success	99.50%	99.70%	Improved
+	Tool selection accuracy	96%	91%	Regression
+	Model-call P95 latency	8 sec	16 sec	Regression
+	Cost per investigation	$0.20	$0.35	Increased
+				
+				
+				
+				
+				
+	Verbal answer			
+				
+	"I would treat a model upgrade as a controlled production release.			
+				
+	I would first evaluate the candidate against a golden dataset, covering RCA accuracy, groundedness, structured outputs and tool-calling reliability. I would then conduct load testing to assess latency, throughput and cost.			
+				
+	After passing offline quality gates, I would use shadow evaluation and a controlled canary deployment.			
+				
+	If the candidate improves RCA reasoning but degrades tool selection, I might use it only for complex RCA rather than replacing the model globally.			
+				
+	I would version model configurations, retain execution metadata and maintain a rollback mechanism so that model upgrades remain traceable and reversible."			
