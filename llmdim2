@@ -1,0 +1,190 @@
+			
+3. Advanced scenario-based questions and detailed answers			
+			
+Question 1 – Selecting the right model architecture			
+			
+Column	Details		
+No.	1		
+Area	Transformer and model architecture selection		
+Scenario-based interview question	Your platform requires semantic retrieval, document reranking, incident classification and RCA generation. Would you use the same LLM for all tasks?		
+What you need to understand / interviewer intent	Encoder-only, decoder-only, encoder-decoder, bidirectional attention, causal attention, bi-encoders and cross-encoders.		
+			
+			
+Architecture	Internal behaviour	Example families	Typical applications
+Encoder-only	Bidirectional attention across input tokens	BERT, RoBERTa	Classification, embeddings, relevance scoring
+Decoder-only	Causal attention and next-token prediction	GPT, Llama, Mistral	Generation, reasoning, tool calling
+Encoder-decoder	Input encoding followed by autoregressive decoding with cross-attention	T5, BART	Translation, summarization, transformation
+			
+			
+Architecture decision			
+			
+Task	Preferred starting approach	Reason	
+Incident classification	Encoder-based classifier	Fast classification for defined categories	
+Search millions of runbooks	Bi-encoder embedding model	Precomputed vectors and efficient search	
+Rank top 20 retrieved documents	Cross-encoder	Detailed query-document interaction	
+Summarize incident logs	Small generative model	Lower inference cost	
+Complex RCA	Strong reasoning model	Cross-signal reasoning	
+Tool selection	Tool-capable generative model	Reliable structured tool requests	
+			
+			
+Verbal answer			
+			
+"I would not use the same LLM for every workload. I would map each task to the appropriate model architecture.			
+			
+For semantic retrieval, I would use a bi-encoder embedding model because document embeddings can be precomputed and searched efficiently. For reranking, I would use a cross-encoder to evaluate query-document relevance more accurately.			
+			
+For classification and summarization, I would benchmark smaller models, while complex root-cause analysis would use a stronger reasoning model.			
+			
+I would manage these models through a common abstraction layer and validate that specialization provides measurable improvements in quality, latency or cost."			
+			
+			
+			
+Question 3 – Enterprise model benchmarking and selection			
+			
+Column	Details		
+No.	3		
+Area	Model selection framework		
+Scenario-based interview question	GPT, Claude, Gemini and an open-source model produce different RCA quality, latency and costs. How would you establish a defensible model selection framework?		
+What you need to understand / interviewer intent	Domain-specific evaluation, weighted decision criteria, model capabilities, quality thresholds, latency, cost and security.		
+			
+			
+Detailed solution			
+			
+I would not select a model based only on public benchmarks or parameter count.			
+			
+I would create a domain-specific evaluation dataset covering database failures, deployment failures, memory issues, network latency, dependency failures and incidents with insufficient evidence.			
+			
+			
+Model selection criteria			
+			
+Evaluation dimension	Illustrative weight	Measurement	
+RCA correctness	25%	Verified root-cause accuracy	
+Groundedness	20%	Evidence-supported claims	
+Structured output	10%	Valid and semantically correct schema	
+Tool calling	10%	Correct tool and arguments	
+Latency	15%	P50/P95 response time	
+Cost	10%	Cost per successful investigation	
+Security and deployment	10%	Enterprise policy and deployment fit	
+			
+Security and mandatory safety requirements should also operate as hard eligibility gates, not merely weighted scores.			
+			
+			
+Verbal answer			
+			
+"I would establish a domain-specific model benchmarking framework using verified historical incidents.			
+			
+I would evaluate RCA accuracy, groundedness, structured output reliability, tool-calling accuracy, latency and cost per successful investigation.			
+			
+Mandatory security and safety requirements would act as eligibility gates. Among eligible models, I would use a weighted decision matrix aligned with business priorities.			
+			
+I would also test models under realistic concurrent workloads because a model that performs well in isolated demos may not satisfy production latency and throughput requirements."			
+			
+			
+			
+Question 4 – Dynamic model routing			
+			
+Column	Details		
+No.	4		
+Area	Model routing and cascades		
+Scenario-based interview question	Your platform handles simple incident summaries, complex distributed-system failures and high-risk recommendations. How would you implement dynamic model routing?		
+What you need to understand / interviewer intent	Task classification, model cascades, escalation, routing policies, quality-cost trade-offs and fallback.		
+			
+Detailed solution			
+			
+I would introduce a model router that selects models based on task type, complexity, security requirements and latency budget.			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+Routing strategies			
+			
+Strategy	How it works	Trade-off	
+Static routing	Map each task to a predefined model	Simple but inflexible	
+Rule-based routing	Select based on complexity and risk	Predictable but requires maintenance	
+Learned routing	Train a classifier to select models	Requires representative training data	
+LLM-based routing	Use an LLM to classify task complexity	Additional inference cost	
+Model cascade	Start with a smaller model and escalate if needed	Saves cost but escalation adds latency	
+			
+			
+			
+			
+			
+Verbal answer			
+			
+"I would implement a policy-driven model router based on task type, complexity, risk and latency requirements.			
+			
+Routine summarization and classification would use smaller models, while complex multi-service RCA would use stronger reasoning models.			
+			
+For suitable tasks, I would implement a model cascade where a smaller model attempts the task first and escalates when output validation or evidence checks fail.			
+			
+However, I would not rely solely on the model's self-reported confidence. Escalation would use measurable validation criteria, and high-risk actions would still require independent policy enforcement."			
+			
+			
+			
+Question 6 – Managed LLM vs self-hosted LLM			
+			
+			
+Column	Details		
+No.	6		
+Area	Model deployment architecture		
+Scenario-based interview question	Leadership wants to replace managed LLM APIs with self-hosted open-source models. How would you evaluate the decision?		
+What you need to understand / interviewer intent	GPU infrastructure, privacy, inference serving, operational complexity, utilization, model quality and total cost of ownership.		
+			
+Detailed solution			
+			
+I would compare both approaches based on enterprise requirements rather than assuming self-hosting is always cheaper or more secure.			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
+Cost comparison			
+			
+\[ \text{Managed cost} = \text{Input token cost} + \text{Output token cost} + \text{Other API charges} \]			
+\[ \text{Self-hosted TCO} = \text{GPU cost} + \text{Infrastructure} + \text{Operations} + \text{Maintenance} \]			
+			
+Self-hosting may become attractive with sustained high utilization, suitable model quality or strict deployment requirements. Managed models may be more economical for variable or low-volume workloads.			
+			
+			
+Verbal answer			
+			
+"I would evaluate managed and self-hosted models across quality, security, deployment requirements, workload predictability and total cost of ownership.			
+			
+Managed models reduce infrastructure management and provide access to advanced capabilities, but introduce provider dependencies and usage-based costs.			
+			
+Self-hosted models provide greater control over deployment and customization, but require GPU capacity planning, inference optimization, monitoring, patching and availability management.			
+			
+I would benchmark both approaches on representative RCA workloads and calculate cost per successful investigation. A hybrid deployment may be appropriate if sensitive workloads require self-hosting while complex reasoning tasks benefit from managed models."			
